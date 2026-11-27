@@ -7,6 +7,7 @@ import { categoryAlerts } from '../budget.js';
 import { fmt, fmtInput, fromDisplay, toDisplay, getActiveCurrency } from '../currency.js';
 import { showSuccessToast, showUndoToast }  from './toast.js';
 import { openOverlay, closeOverlay }        from './overlay.js';
+import { initRowSwipe, SWR_ACTS, SWR_MORE } from './row-swipe.js';
 
 // Injected by initBudgetUI — returns [Y, M] of the active month
 let _getYM = () => { const n = new Date(); return [n.getFullYear(), n.getMonth()]; };
@@ -27,6 +28,14 @@ export function initBudgetUI(getYM) {
   window.openItemDetail    = openItemDetail;
   window.editCurrentItem   = editCurrentItem;
   window.deleteCurrentItem = deleteCurrentItem;
+
+  // Glisser une ligne vers la gauche ou toucher ses trois points : Modifier / Supprimer
+  initRowSwipe(document.getElementById('rev-rows'), {
+    onOpen: id => openItemDetail('rev', id), onEdit: id => openBudgetScreenEdit('rev', id), onDelete: delRev,
+  });
+  initRowSwipe(document.getElementById('bud-rows'), {
+    onOpen: id => openItemDetail('bud', id), onEdit: id => openBudgetScreenEdit('bud', id), onDelete: delBud,
+  });
 }
 
 // ── Helpers ───────────────────────────────────────────────────────
@@ -51,14 +60,15 @@ function _setText(id, v) {
 // ── Render ────────────────────────────────────────────────────────
 
 const REV_ICO = '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>';
-const CHEV    = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5l6 7l-6 7"/></svg>';
 
 export function renderRevRows(state) {
   const el = document.getElementById('rev-rows');
   if (!el) return;
   const incomes = state?.budget?.incomes ?? [];
   el.innerHTML = incomes.map((r) =>
-    `<div class="rev-row" data-rev-id="${r.id}" role="button" tabindex="0" onclick="openItemDetail('rev','${r.id}')">
+    `<div class="swr is-line" data-id="${r.id}">
+      ${SWR_ACTS}
+      <div class="rev-row swr-front" data-rev-id="${r.id}" role="button" tabindex="0">
       <div class="rev-ico">${REV_ICO}</div>
       <div class="rn">
         <span class="row-view-txt">${esc(r.name)}</span>
@@ -66,7 +76,8 @@ export function renderRevRows(state) {
       <div class="ra">
         <span class="row-view-txt amt">${fmt(r.amountEUR ?? 0)}</span>
       </div>
-      <span class="card-chev">${CHEV}</span>
+      ${SWR_MORE}
+      </div>
     </div>`
   ).join('');
 }
@@ -94,7 +105,9 @@ export function renderBudRows(state) {
     }
     else                       status = '<span class="bud-status is-plan">Prévu</span>';
     const sub = catSubtitle(b.name);
-    return `<div class="poste-card bud-row" data-bud-id="${b.id}" role="button" tabindex="0" onclick="openItemDetail('bud','${b.id}')">
+    return `<div class="swr is-card" data-id="${b.id}">
+      ${SWR_ACTS}
+      <div class="poste-card bud-row swr-front" data-bud-id="${b.id}" role="button" tabindex="0">
       <div class="b-ico-wrap" title="Catégorie">${catIco(b.name, 13)}</div>
       <div class="bn">
         <span class="row-view-txt">${esc(b.name)}</span>
@@ -107,7 +120,8 @@ export function renderBudRows(state) {
         ${status}
       </div>
       <div class="bp3" style="display:none">${pct}%</div>
-      <span class="card-chev">${CHEV}</span>
+      ${SWR_MORE}
+      </div>
     </div>`;
   }).join('');
 }

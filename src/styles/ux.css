@@ -1,6 +1,6 @@
 /* ═══ Passe UX : actions explicites, zones tactiles, lisibilité ═══ */
 
-/* Lignes de transaction : toute la ligne est touchable, le chevron l'annonce */
+/* Lignes de transaction : toute la ligne ouvre la fiche, les trois points ou un glissement montrent les actions */
 .txi, .dash-recent-row { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .txi:active, .dash-recent-row:active { background: var(--s2); }
 .txi:focus-visible, .dash-recent-row:focus-visible { outline: 2px solid var(--pr); outline-offset: -2px; }
@@ -218,3 +218,55 @@
   padding: 8px 14px; border-radius: 999px; background: var(--pr); color: #fff;
   font-family: var(--fh); font-weight: 700; font-size: .8rem; flex-shrink: 0;
 }
+
+/* ═══ Glisser vers la gauche ou toucher les trois points : Modifier / Supprimer (row-swipe.js) ═══ */
+.swr { position: relative; overflow: hidden; animation: slideIn .2s ease; }
+.swr-front {
+  position: relative; z-index: 1; touch-action: pan-y;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), background .12s, border-color .12s;
+}
+.swr.dragging > .swr-front { transition: none; }
+.swr > .swr-front:focus-visible { outline-offset: -2px; }
+.swr-acts {
+  position: absolute; top: 0; right: 0; bottom: 0; display: flex; width: min(168px, 100%);
+  visibility: hidden; transition: visibility 0s .22s;   /* cachées une fois la ligne revenue en place */
+}
+.swr.open .swr-acts, .swr.dragging .swr-acts { visibility: visible; transition: none; }
+/* Cartes arrondies : le bleu passe sous l'arrondi de la carte pour ne laisser aucun vide */
+.swr.is-card .swr-acts, .swr.is-goal .swr-acts {
+  width: calc(min(168px, 100%) + var(--r)); padding-left: var(--r); background: var(--pr);
+}
+.swr-acts button {
+  flex: 1; border: none; cursor: pointer; color: #fff;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+  font-family: var(--fb); font-size: .75rem; font-weight: 700;
+}
+.swr-acts svg { width: 19px; height: 19px; }
+.swr-ed { background: var(--pr); }
+.swr-dl { background: var(--red); }
+.swr-more {
+  width: 36px; height: 36px; margin-left: -4px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  border: none; border-radius: 50%; background: none; color: var(--faint); cursor: pointer;
+}
+.swr-more svg { width: 18px; height: 18px; }
+.swr-more:hover, .swr.open .swr-more { color: var(--text); background: var(--s2); }
+
+/* Lignes dans une liste (dépenses, revenus) : le trait de séparation passe à l'enveloppe */
+.swr.is-line { border-bottom: 1px solid var(--b1); }
+.swr.is-line:last-child { border-bottom: none; }
+.swr.is-line > .swr-front { background: var(--s1); border-bottom: none; }
+
+/* Postes du budget : l'enveloppe prend l'arrondi et l'espacement de la carte */
+.swr.is-card { border-radius: var(--r); margin-bottom: 8px; }
+.swr.is-card > .swr-front.poste-card { margin-bottom: 0; border-bottom: 1px solid var(--b1); }
+
+/* Objectifs */
+.swr.is-goal { border-radius: var(--r); box-shadow: var(--shadow-card); }
+.swr.is-goal.is-featured { border-radius: var(--r3); }
+.swr.is-goal > .swr-front { box-shadow: none; height: 100%; }
+.swr > .gc:hover { transform: none; }
+.gc-grid .swr-more { width: 30px; height: 30px; margin: -6px -6px -6px 0; }
+.gc-featured .g-ctrl { display: flex; align-items: center; gap: 4px; margin-right: -8px; }
+.gc-featured .swr-more { color: rgba(255,255,255,.8); }
+.gc-featured .swr-more:hover, .swr.open .gc-featured .swr-more { color: #fff; background: rgba(255,255,255,.14); }

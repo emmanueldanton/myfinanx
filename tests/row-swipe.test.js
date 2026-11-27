@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { shouldOpen, clampOffset, ACTIONS_W } from '../src/ui/tx-swipe.js';
+import { shouldOpen, clampOffset, ACTIONS_W } from '../src/ui/row-swipe.js';
 
 describe('glissement d\'une ligne de transaction', () => {
   it('ouvre les actions après un glissement franc vers la gauche', () => {
@@ -13,6 +13,11 @@ describe('glissement d\'une ligne de transaction', () => {
   });
   it('reste ouverte après un léger mouvement vers la droite', () => {
     expect(shouldOpen(true, 20)).toBe(true);
+  });
+  it('suit la largeur réelle des actions sur une carte étroite', () => {
+    expect(clampOffset(-500, 150)).toBe(-150);
+    expect(shouldOpen(false, -70, 150)).toBe(true);
+    expect(shouldOpen(false, -50, 150)).toBe(false);
   });
   it('ne dépasse jamais la largeur des actions ni ne part à droite', () => {
     expect(clampOffset(-500)).toBe(-ACTIONS_W);

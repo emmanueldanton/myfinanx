@@ -480,34 +480,11 @@ nav::-webkit-scrollbar { display:none; }
 
 /* ════ TRANSACTION LIST ════ */
 .txl { background:var(--s1); border:1px solid var(--b1); border-radius:var(--r3); overflow:hidden; }
-/* Chaque ligne glisse au-dessus de ses deux actions (tx-swipe.js) */
-.txw { position:relative; overflow:hidden; border-bottom:1px solid var(--b1); animation:slideIn .2s ease; }
-.txw:last-child { border-bottom:none; }
-.txa { position:absolute; top:0; right:0; bottom:0; display:flex; }
-.txa button {
-  width:84px; border:none; cursor:pointer; color:#fff;
-  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px;
-  font-family:var(--fb); font-size:.75rem; font-weight:700;
-}
-.txa svg { width:19px; height:19px; }
-.txa-ed { background:var(--pr); }
-.txa-dl { background:var(--red); }
 .txi {
-  position:relative; z-index:1; background:var(--s1);
   display:flex; align-items:center; padding:11px 6px 11px 14px;
-  gap:10px; transition:transform .22s cubic-bezier(.2,.8,.2,1), background .12s;
-  flex-wrap:wrap; touch-action:pan-y;
+  gap:10px; flex-wrap:wrap;
 }
-.txw.dragging .txi { transition:none; }
-.txw.open .txi { transform:translateX(-168px); }
 @media (hover:hover) { .txi:hover { background:var(--s2); } }
-.txmore {
-  width:36px; height:36px; margin-left:-4px; flex-shrink:0;
-  display:flex; align-items:center; justify-content:center;
-  border:none; border-radius:50%; background:none; color:var(--faint); cursor:pointer;
-}
-.txmore svg { width:18px; height:18px; }
-.txmore:hover, .txw.open .txmore { color:var(--text); background:var(--s2); }
 .txii {
   width:32px; height:32px; border-radius:8px;
   display:flex; align-items:center; justify-content:center; flex-shrink:0;

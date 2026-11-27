@@ -6,6 +6,7 @@ import { fmt, fmtInput, fromDisplay, toDisplay, getActiveCurrency } from '../cur
 import { showSuccessToast, showUndoToast } from './toast.js';
 import { paidInMonth, dueInMonth, leftToPayInMonth, finishMonth, monthsToReach, requiredMonthly } from '../goals.js';
 import { MONTHS } from '../utils.js';
+import { initRowSwipe, SWR_ACTS, SWR_MORE } from './row-swipe.js';
 
 // Mois réel (les versements et rappels suivent le calendrier, pas le mois affiché)
 function _nowYM() { const n = new Date(); return [n.getFullYear(), n.getMonth()]; }
@@ -31,6 +32,10 @@ export function initGoalsUI() {
   window.saveGoalScreen     = saveGoalScreen;
   // Écran de détail (visualisation + ajout de fonds + menu options)
   window.openGoalDetail      = openGoalDetail;
+  // Glisser une carte vers la gauche ou toucher ses trois points : Modifier / Supprimer
+  initRowSwipe(document.getElementById('goals-grid'), {
+    onOpen: openGoalDetail, onEdit: id => openGoalScreenEdit(id), onDelete: delGoal,
+  });
   window.editCurrentGoal     = editCurrentGoal;
   window.pinCurrentGoal      = pinCurrentGoal;
   window.deleteCurrentGoal   = deleteCurrentGoal;
@@ -88,16 +93,19 @@ export function buildGoalCard(g, mode) {
 
   // ── Mode grille (compact) — carte cliquable vers le détail ──
   if (mode === 'grid') {
-    return `<div class="gc gc-grid" data-goal-id="${esc(g.id)}" role="button" tabindex="0" onclick="openGoalDetail(this.dataset.goalId)" onkeydown="if(event.key==='Enter')openGoalDetail(this.dataset.goalId)">
+    return `<div class="swr is-goal" data-id="${esc(g.id)}">
+      ${SWR_ACTS}
+      <div class="gc gc-grid swr-front" data-goal-id="${esc(g.id)}" role="button" tabindex="0">
       <div class="gc-grid-top">
         <div class="g-ico" style="background:${g.color}22">${goalIco(g.color)}</div>
-        <svg class="gc-grid-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5l6 7l-6 7"/></svg>
+        ${SWR_MORE}
       </div>
       <div class="gc-grid-name">${esc(g.name)}</div>
       <div class="gc-grid-amt" style="color:${g.color}">${fmt(g.savedEUR)}</div>
       <div class="pt" style="height:6px;margin-top:8px;"><div class="pf" style="width:${pct}%;background:${g.color}"></div></div>
       <div class="gc-grid-pct">${pct}%</div>
       ${_monthLine(g, 'grid')}
+      </div>
     </div>`;
   }
 
@@ -105,7 +113,9 @@ export function buildGoalCard(g, mode) {
   const badge = done
     ? `<span class="gbadge gb-d"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline;vertical-align:-1px"><polyline points="20 6 9 17 4 12"/></svg> Atteint</span>`
     : `<span class="gbadge gb-p">${pct}% · En cours</span>`;
-  return `<div class="gc gc-featured" data-goal-id="${esc(g.id)}" role="button" tabindex="0" onclick="openGoalDetail(this.dataset.goalId)" onkeydown="if(event.key==='Enter')openGoalDetail(this.dataset.goalId)">
+  return `<div class="swr is-goal is-featured" data-id="${esc(g.id)}">
+    ${SWR_ACTS}
+    <div class="gc gc-featured swr-front" data-goal-id="${esc(g.id)}" role="button" tabindex="0">
     <div class="gt">
       <div class="gt-left">
         <div class="g-ico" style="background:rgba(255,255,255,.16)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg></div>
@@ -114,7 +124,7 @@ export function buildGoalCard(g, mode) {
           ${g.deadline ? `<div class="gdl">${clockIco} ${fmtDate(g.deadline)}</div>` : ''}
         </div>
       </div>
-      <div class="g-ctrl">${badge}</div>
+      <div class="g-ctrl">${badge}${SWR_MORE}</div>
     </div>
     <div class="gcur-big">${fmt(g.savedEUR)}</div>
     <div class="pt" style="height:8px;margin-top:12px;"><div class="pf" style="width:${pct}%;background:#fff"></div></div>
@@ -124,6 +134,7 @@ export function buildGoalCard(g, mode) {
     </div>
     ${_monthLine(g, 'featured')}
     ${done ? '' : `<div class="gf-cta"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg> Ajouter de l'épargne</div>`}
+    </div>
   </div>`;
 }
 
