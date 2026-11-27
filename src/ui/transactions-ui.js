@@ -7,6 +7,7 @@ import { fmt, fmtInput, fromDisplay, getActiveCurrency } from '../currency.js';
 import { showSuccessToast, showUndoToast } from './toast.js';
 import { announceCrossing } from './category-toast.js';
 import { buildCorpus, frequentExpenses, matchDescriptions, guessCategory } from './expense-intel.js';
+import { initTxSwipe } from './tx-swipe.js';
 
 let _txType      = 'expense';
 let _getYM       = () => { const n = new Date(); return [n.getFullYear(), n.getMonth()]; };
@@ -31,6 +32,9 @@ export function initTransactionsUI(getYM) {
   window.setTxScreenType  = setTxScreenType;
   window.saveTxScreen     = saveTxScreen;
   window.deleteTxFromScreen = deleteTxFromScreen;
+
+  // Glisser une ligne vers la gauche ou toucher ses trois points : Modifier / Supprimer
+  initTxSwipe(document.getElementById('txl'), { onEdit: openTxScreenEdit, onDelete: delTx });
 
   const txDt = document.getElementById('tx-dt');
   if (txDt && !txDt.value) txDt.value = todayISO();
@@ -140,9 +144,13 @@ export function renderExpenses(state) {
     const ibg  = isE ? 'rgba(196,58,58,.14)' : 'rgba(52,211,153,.12)';
     const sign = isE ? '−' : '+';
     const ico  = catIco(t.category, 14);
-    return `<div class="txi" id="txi-${esc(t.id)}" role="button" tabindex="0" data-id="${esc(t.id)}"
-        onclick="openTxScreenEdit(this.dataset.id)" onkeydown="if(event.key==='Enter')openTxScreenEdit(this.dataset.id)"
-        aria-label="${esc(t.description || '')}, ${esc(sign + ' ' + fmt(t.amountEUR ?? 0))}. Toucher pour modifier ou supprimer">
+    return `<div class="txw" data-id="${esc(t.id)}">
+      <div class="txa" aria-hidden="true">
+        <button type="button" class="txa-ed" data-act="edit" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Modifier</button>
+        <button type="button" class="txa-dl" data-act="del" tabindex="-1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>Supprimer</button>
+      </div>
+      <div class="txi" id="txi-${esc(t.id)}" role="button" tabindex="0"
+        aria-label="${esc(t.description || '')}, ${esc(sign + ' ' + fmt(t.amountEUR ?? 0))}">
       <div class="txii" style="background:${ibg};color:${col}">${ico}</div>
       <div class="txif">
         <div class="txid">${esc(t.description || '')}</div>
@@ -152,7 +160,8 @@ export function renderExpenses(state) {
         </div>
       </div>
       <div class="txam" style="color:${col}">${sign} ${fmt(t.amountEUR ?? 0)}</div>
-      <svg class="txgo" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+      <button type="button" class="txmore" data-act="more" aria-label="Actions" aria-expanded="false"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></button>
+      </div>
     </div>`;
   }).join('');
   renderCatBk(allTxs.filter(t => t.type !== 'income'));

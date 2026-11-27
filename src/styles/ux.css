@@ -6,7 +6,6 @@
 .txi:focus-visible, .dash-recent-row:focus-visible { outline: 2px solid var(--pr); outline-offset: -2px; }
 .txi { flex-wrap: nowrap; min-height: 60px; }
 .txid { font-size: .88rem; font-weight: 600; }
-.txgo { color: var(--faint); flex-shrink: 0; margin-left: -2px; }
 
 /* Écran d'édition : Supprimer à gauche, Enregistrer à droite */
 #screen-tx .screen-foot { display: flex; gap: 10px; }
