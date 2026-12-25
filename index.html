@@ -294,10 +294,7 @@
       <div class="reset-body">Revenus, dépenses, budget, objectifs et historique IA, tout sera supprimé définitivement. L'application repartira de zéro.</div>
       <div class="reset-actions">
         <button class="reset-btn-cancel" onclick="closeResetModal()">Annuler</button>
-        <button class="reset-btn-confirm" onclick="confirmReset()">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
-          Tout effacer
-        </button>
+        <button class="reset-btn-confirm" id="reset-hold"><span class="hold-txt">Maintenir pour tout effacer</span><span class="hold-fill" aria-hidden="true">Maintenir pour tout effacer</span></button>
       </div>
     </div>
   </div>
@@ -823,6 +820,7 @@
       <button class="stt-pill" data-p="3" onclick="setStatsPeriod(3)">3 mois</button>
       <button class="stt-pill active" data-p="6" onclick="setStatsPeriod(6)">6 mois</button>
       <button class="stt-pill" data-p="12" onclick="setStatsPeriod(12)">12 mois</button>
+      <div class="stt-glisse" aria-hidden="true"><span>3 mois</span><span>6 mois</span><span>12 mois</span></div>
     </div>
 
     <!-- Chiffres clés -->
@@ -1131,8 +1129,7 @@
 
     <!-- 2. Lecture en cours -->
     <section id="scan-busy" class="scan-busy" hidden aria-live="polite">
-      <div class="scan-busy-preview" id="scan-busy-preview"></div>
-      <div class="scan-spinner" aria-hidden="true"></div>
+      <div class="scan-doc"><div class="scan-busy-preview" id="scan-busy-preview"></div><div class="scan-lueur" aria-hidden="true"></div></div>
       <p class="scan-busy-step" id="scan-busy-step">Lecture en cours…</p>
       <p class="scan-busy-sub">Quelques secondes…</p>
     </section>

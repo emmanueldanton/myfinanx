@@ -11,6 +11,28 @@ export function initDataManagementUI() {
   window.resetStep2       = resetStep2;
   window.confirmReset     = confirmReset;
   window.showStorageError = showStorageError;
+  _initHold(document.getElementById('reset-hold'), confirmReset);
+}
+
+// Appui maintenu : le rouge remplit le bouton, relâcher avant la fin annule. Souris, doigt et clavier.
+function _initHold(btn, action) {
+  if (!btn) return;
+  const fill = btn.querySelector('.hold-fill');
+  const lache = () => btn.classList.remove('hold');
+  const touche = e => e.key === ' ' || e.key === 'Enter';
+  btn.addEventListener('pointerdown', e => { if (e.button === 0) btn.classList.add('hold'); });
+  ['pointerup', 'pointercancel', 'pointerleave', 'blur'].forEach(n => btn.addEventListener(n, lache));
+  btn.addEventListener('keydown', e => { if (touche(e)) { e.preventDefault(); btn.classList.add('hold'); } });
+  btn.addEventListener('keyup', e => { if (touche(e)) { e.preventDefault(); lache(); } });
+  btn.addEventListener('contextmenu', e => e.preventDefault());
+  fill.addEventListener('transitionend', () => { if (btn.classList.contains('hold')) { lache(); action(); } });
+  // Un lecteur d'écran envoie un clic simple, sans appui : on lui demande de confirmer une fois.
+  btn.addEventListener('click', e => {
+    if (e.detail) return;
+    if (btn.dataset.sur) { action(); return; }
+    btn.dataset.sur = '1';
+    btn.querySelector('.hold-txt').textContent = 'Confirmer : tout effacer';
+  });
 }
 
 // ── Export ────────────────────────────────────────────────────────

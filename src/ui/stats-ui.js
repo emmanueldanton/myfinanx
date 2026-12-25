@@ -22,6 +22,9 @@ export function initStatsUI(getYM) {
   if (getYM) _getYM = getYM;
   window.openStats      = openStats;
   window.setStatsPeriod = setStatsPeriod;
+  // Replace la sélection sans animation à l'ouverture de l'écran et à la rotation du téléphone
+  const seg = document.getElementById('stats-period');
+  if (seg) new ResizeObserver(() => _placePeriod(false)).observe(seg);
 }
 
 // ── Lecture des données ───────────────────────────────────────────
@@ -81,6 +84,21 @@ export function openStats() {
 export function setStatsPeriod(n) {
   _period = n;
   render();
+  _placePeriod(true);
+}
+
+// Le bord avant de la sélection part vite, le bord arrière le rattrape (voir .stt-glisse)
+let _gauche = 0;
+function _placePeriod(anime) {
+  const seg = document.getElementById('stats-period');
+  const b = seg?.querySelector('.stt-pill.active');
+  if (!b || !b.offsetWidth) return;
+  const g = b.offsetLeft;
+  seg.classList.toggle('va-droite', anime && g > _gauche);
+  seg.classList.toggle('va-gauche', anime && g < _gauche);
+  seg.style.setProperty('--seg-g', g + 'px');
+  seg.style.setProperty('--seg-d', g + b.offsetWidth + 'px');
+  _gauche = g;
 }
 
 // ── Rendu ─────────────────────────────────────────────────────────

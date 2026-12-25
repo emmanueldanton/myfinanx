@@ -107,6 +107,9 @@ const DOC_LABEL = { ticket: 'Ticket', facture: 'Facture', releve: 'Relevé', aut
 function _renderReview() {
   clearTimeout(_slowTimer);
   _state('review');
+  // Les premières lignes se dévoilent à la suite du dernier passage de lumière, sans attente ajoutée
+  const rev = $('scan-review');
+  rev.classList.remove('arrive'); void rev.offsetWidth; rev.classList.add('arrive');
   const n = _rows.length;
   const dups = _rows.filter(r => r.duplicate).length;
   const doc = DOC_LABEL[_meta?.docType] || 'Document';
